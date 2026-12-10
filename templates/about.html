@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}About Mitra — How It Works{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>How Mitra Works</h1>
+      <p style="margin:4px 0 0; color:var(--text-secondary);">A transparent 4-step multimodal emotional-support pipeline built around empathy and safety.</p>
+    </div>
+    <a href="{{ url_for('chat_page') }}" class="btn btn-primary">Try Mitra Chat</a>
+  </div>
+
+  <section aria-labelledby="pipelineHeading">
+    <h2 id="pipelineHeading" style="font-size:1.3rem; margin-bottom:16px;">The 4-Step Support Pipeline</h2>
+    <div class="cards-4">
+      <article class="glass-card feature-card">
+        <div class="step-badge">1</div>
+        <h3>User Emotion Recognition</h3>
+        <p>Combines typed text (0.40), webcam facial cues (0.35), and voice tone prosody (0.25) into 7 emotions: Anger, Sadness, Disgust, Depression, Fear, Neutral, Joy.</p>
+      </article>
+
+      <article class="glass-card feature-card">
+        <div class="step-badge">2</div>
+        <h3>Support Strategy Selection</h3>
+        <p>Rule-based selection picks the most fitting counseling strategy from 10 supportive approaches such as Restatement, Reflection of feelings, Affirmation, or Open question.</p>
+      </article>
+
+      <article class="glass-card feature-card">
+        <div class="step-badge">3</div>
+        <h3>System Tone Selection</h3>
+        <p>Matches the companion voice—gentle, warm, encouraging, or calm—to your emotional intensity and whether your vocal tone sounds low, calm, or agitated.</p>
+      </article>
+
+      <article class="glass-card feature-card">
+        <div class="step-badge">4</div>
+        <h3>Response Generation</h3>
+        <p>An LLM (or built-in empathetic engine in demo mode) generates a concise, supportive reply guided by the selected emotion, strategy, and tone.</p>
+      </article>
+    </div>
+  </section>
+
+  <section style="margin-top:30px;" class="cards-3">
+    <article class="glass-card feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <h3>10 Support Strategies</h3>
+      <p>Open question, Approval, Restatement, Interpretation, Self-disclosure, Reflection of feelings, Providing suggestions, Affirmation, Information, and Others.</p>
+    </article>
+
+    <article class="glass-card feature-card">
+      <div class="feature-icon mint" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h3>Privacy by Design</h3>
+      <p>Camera frames and microphone audio are only accessed when you explicitly toggle them on, analyzed in RAM, and never written to disk.</p>
+    </article>
+
+    <article class="glass-card feature-card">
+      <div class="feature-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3>Crisis Safety First</h3>
+      <p>If signs of self-harm, suicidal thoughts, or severe hopelessness appear, Mitra immediately pauses the standard flow to share helpline numbers and encourage reaching out to someone trusted.</p>
+    </article>
+  </section>
+</div>
+{% endblock %}

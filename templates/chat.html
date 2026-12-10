@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Chat — Mitra{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="chat-layout">
+    <!-- Left / Main Chat Column -->
+    <section class="glass-card chat-main" aria-label="Conversation area">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <button type="button" class="btn btn-soft btn-sm" id="newSessionBtn" title="Start a fresh session">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14"/><path d="M5 12h14"/>
+            </svg>
+            New chat
+          </button>
+          <span class="status-pill" id="privacyStatusPill">
+            <span class="status-dot"></span>
+            <span id="privacyStatusText">Camera Off • Mic Off</span>
+          </span>
+        </div>
+
+        <div class="chat-header-right">
+          <label class="status-pill" style="cursor:pointer;" title="Simulate voice & face cues when hardware is unavailable">
+            <input type="checkbox" id="simulateMultimodalChk" style="accent-color: var(--accent-primary);">
+            <span>Demo Multimodal</span>
+          </label>
+          <button type="button" class="btn btn-mint btn-sm" id="privacyStopAllBtn" title="Turn off camera and microphone immediately">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Privacy Off
+          </button>
+        </div>
+      </div>
+
+      <!-- Small rounded live webcam preview (only shown when camera is enabled) -->
+      <div class="camera-preview-box" id="cameraPreviewBox" aria-live="polite">
+        <video id="webcamVideo" autoplay playsinline muted></video>
+        <div class="camera-preview-footer">
+          <span>Live • In-memory</span>
+          <button type="button" id="closeCamPreviewBtn" style="background:none; border:none; color:#F8FAFC; cursor:pointer; font-size:0.75rem;" aria-label="Turn off camera">Off</button>
+        </div>
+      </div>
+
+      <!-- Messages Stream -->
+      <div class="chat-messages" id="chatMessages" role="log" aria-live="polite">
+        <div class="welcome-card" id="welcomeCard">
+          <h2 style="font-size:1.15rem; margin-bottom:6px;">Hi, I'm Mitra. How are things feeling right now?</h2>
+          <p style="margin:0; color:var(--text-secondary); font-size:0.92rem;">
+            Share whatever is on your mind. You can type freely, tap the mic to speak, or enable your camera for real-time expression awareness. Nothing is recorded unless you turn it on.
+          </p>
+          <div class="prompt-chips">
+            <button type="button" class="prompt-chip" data-prompt="I've been feeling overwhelmed and sad with everything piling up lately.">Feeling overwhelmed</button>
+            <button type="button" class="prompt-chip" data-prompt="I'm really frustrated and angry about how today went.">Feeling frustrated</button>
+            <button type="button" class="prompt-chip" data-prompt="I'm anxious and worried about what comes next.">Feeling anxious</button>
+            <button type="button" class="prompt-chip" data-prompt="I had a genuinely peaceful, joyful morning today!">Sharing good news</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div class="typing-indicator" id="typingIndicator" aria-hidden="true">
+        <div class="msg-avatar">M</div>
+        <div class="typing-dots">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Live Voice Waveform Banner -->
+      <div class="voice-banner" id="voiceBanner" aria-live="polite">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="status-dot" id="voiceBannerDot" style="background:#EF4444;"></span>
+          <div>
+            <div style="font-size:0.84rem; font-weight:600;"><span id="voiceBannerHeading">Listening...</span> <span id="liveVoiceToneText" style="color:var(--accent-primary);">calm · 70%</span></div>
+            <div id="liveTranscriptHint" style="font-size:0.78rem; color:var(--text-muted);">Speak naturally; release or tap mic again to stop</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <canvas id="waveformCanvas" width="180" height="32" aria-label="Live microphone waveform"></canvas>
+          <button type="button" class="icon-btn" id="closeVoiceBannerBtn" aria-label="Dismiss voice banner" style="width:28px; height:28px; font-size:0.8rem;">×</button>
+        </div>
+      </div>
+
+      <!-- Input Composer -->
+      <div class="composer-wrap">
+        <form id="chatForm" class="composer-box">
+          <label for="messageInput" class="sr-only">Write how you are feeling</label>
+          <textarea id="messageInput" rows="1" placeholder="Share what's on your mind..." aria-label="Message input"></textarea>
+
+          <div class="composer-actions">
+            <button type="button" class="tool-btn" id="camToggleBtn" aria-label="Toggle camera emotion sensing" aria-pressed="false" title="Toggle webcam (sampled every ~2s, never saved)">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/>
+              </svg>
+            </button>
+
+            <button type="button" class="tool-btn" id="micBtn" aria-label="Push to talk or toggle microphone" aria-pressed="false" title="Speak with live waveform & prosody analysis">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/>
+              </svg>
+            </button>
+
+            <button type="submit" class="send-btn" id="sendBtn" aria-label="Send message">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+              </svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Right Live Emotion Panel -->
+    <aside class="glass-card emotion-panel" aria-label="Live Emotion Panel">
+      <div class="panel-title">
+        <span>Live Emotion Panel</span>
+        <span class="mod-badge" id="fusionModeTag">Fused</span>
+      </div>
+
+      <div class="emotion-hero-box">
+        <div class="emotion-hero-top">
+          <div class="emotion-emoji" id="panelEmotionEmoji" aria-hidden="true">😌</div>
+          <div style="flex:1;">
+            <div style="font-size:0.78rem; color:var(--text-muted);">Detected Emotion</div>
+            <div style="font-family:var(--font-display); font-size:1.25rem; font-weight:700;" id="panelEmotionLabel">Neutral</div>
+          </div>
+          <div style="font-weight:700; font-size:0.95rem; color:var(--accent-primary);" id="panelConfidencePct">50%</div>
+        </div>
+        <div style="font-size:0.78rem; color:var(--text-secondary);">Confidence</div>
+        <div class="confidence-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" id="confidenceBarTrack">
+          <div class="confidence-fill" id="confidenceBarFill" style="width: 50%;"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+          <span class="strategy-badge" id="panelStrategyChip">Strategy: Waiting</span>
+          <span class="tone-badge" id="panelToneChip">Tone: warm</span>
+        </div>
+      </div>
+
+      <div class="panel-title" style="margin-top:4px;">
+        <span>Per-Modality Signals</span>
+      </div>
+
+      <div class="modality-chips">
+        <div class="modality-chip" id="chipText">
+          <div class="modality-chip-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-primary)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <div>
+              <div style="font-size:0.86rem; font-weight:600;">Text <span style="color:var(--text-muted); font-weight:400;">(40%)</span></div>
+              <div style="font-size:0.78rem; color:var(--text-secondary);" id="textChipVal">Ready</div>
+            </div>
+          </div>
+          <span class="mod-badge" id="textChipConf">--</span>
+        </div>
+
+        <div class="modality-chip" id="chipVoice">
+          <div class="modality-chip-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-mint-ink)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
+            <div>
+              <div style="font-size:0.86rem; font-weight:600;">Voice <span style="color:var(--text-muted); font-weight:400;">(25%)</span></div>
+              <div style="font-size:0.78rem; color:var(--text-secondary);" id="voiceChipVal">Mic off</div>
+            </div>
+          </div>
+          <span class="mod-badge" id="voiceChipConf">Off</span>
+        </div>
+
+        <div class="modality-chip" id="chipFace">
+          <div class="modality-chip-left">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--accent-secondary)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2" ry="2"/></svg>
+            <div>
+              <div style="font-size:0.86rem; font-weight:600;">Face <span style="color:var(--text-muted); font-weight:400;">(35%)</span></div>
+              <div style="font-size:0.78rem; color:var(--text-secondary);" id="faceChipVal">Camera off</div>
+            </div>
+          </div>
+          <span class="mod-badge" id="faceChipConf">Off</span>
+        </div>
+      </div>
+
+      <div class="privacy-card">
+        <div class="toggle-switch">
+          <span>Privacy Shield</span>
+          <span style="font-size:0.78rem; color:var(--accent-mint-ink); font-weight:700;" id="privacyShieldBadge">Protected</span>
+        </div>
+        <p style="margin:6px 0 0; font-size:0.79rem; color:var(--text-secondary);">
+          Camera frames and mic audio are never saved to disk. Disable anytime with Privacy Off.
+        </p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Camera / Mic Permission Explanation Modal -->
+<div class="modal-backdrop" id="permissionModal" role="dialog" aria-modal="true" aria-labelledby="permModalTitle">
+  <div class="glass-card modal-card">
+    <h3 id="permModalTitle" style="margin-bottom:10px;">Enable live sensing?</h3>
+    <p id="permModalBody" style="color:var(--text-secondary); font-size:0.94rem; margin-bottom:20px;">
+      Mitra processes frames and voice cues strictly in memory to understand your tone. Nothing is recorded or stored when disabled.
+    </p>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button type="button" class="btn btn-soft" id="permCancelBtn">Keep Off</button>
+      <button type="button" class="btn btn-primary" id="permAllowBtn">Allow &amp; Continue</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,24 @@
+# Core web & API framework
+Flask>=3.0.0
+flask-cors>=4.0.0
+Werkzeug>=3.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+
+# Database
+pymongo>=4.8.0
+
+# Signal processing & Computer Vision (OpenCV + FER+ ONNX + SciPy acoustic fallback)
+numpy>=1.26.0
+scipy>=1.13.0
+opencv-python>=4.10.0
+pillow>=10.0.0
+SpeechRecognition>=3.10.0
+imageio-ffmpeg>=0.5.0
+
+# Full ML stack (auto-installed on Python <= 3.12; Mitra seamlessly falls back on 3.13+)
+transformers>=4.40.0; python_version < "3.13"
+torch>=2.2.0; python_version < "3.13"
+librosa>=0.10.2; python_version < "3.13"
+deepface>=0.0.92; python_version < "3.13"
+tf-keras>=2.16.0; python_version < "3.13"

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Mood History — Mitra{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Mood History</h1>
+      <p style="margin:4px 0 0; color:var(--text-secondary);">Track emotional shifts over time and revisit past reflections.</p>
+    </div>
+    <a href="{{ url_for('chat_page') }}" class="btn btn-primary">New Check-in</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="glass-card stat-card">
+      <div style="font-size:0.84rem; color:var(--text-muted);">Total Check-ins</div>
+      <div class="stat-value" id="statTotalCheckins">0</div>
+    </div>
+    <div class="glass-card stat-card">
+      <div style="font-size:0.84rem; color:var(--text-muted);">Most Frequent State</div>
+      <div class="stat-value" id="statTopEmotion">Neutral</div>
+    </div>
+    <div class="glass-card stat-card">
+      <div style="font-size:0.84rem; color:var(--text-muted);">Top Support Strategy</div>
+      <div class="stat-value" id="statTopStrategy" style="font-size:1.35rem;">Reflection</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <section class="glass-card chart-card" aria-label="Emotions over time chart">
+      <h2 style="font-size:1.1rem;">Emotions Over Time</h2>
+      <p style="margin:4px 0 0; font-size:0.85rem; color:var(--text-secondary);">Confidence &amp; emotional trajectory across recent check-ins</p>
+      <div class="chart-canvas-wrap">
+        <canvas id="moodTimelineChart"></canvas>
+      </div>
+    </section>
+
+    <section class="glass-card chart-card" aria-label="Emotion distribution chart">
+      <h2 style="font-size:1.1rem;">Emotion Mix</h2>
+      <p style="margin:4px 0 0; font-size:0.85rem; color:var(--text-secondary);">Distribution across the 7 core emotions</p>
+      <div class="chart-canvas-wrap">
+        <canvas id="emotionMixChart"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <section class="glass-card chart-card" aria-label="Past chat sessions">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2 style="font-size:1.15rem;">Past Sessions</h2>
+      <span class="mod-badge" id="sessionsCountBadge">0 sessions</span>
+    </div>
+    <div class="sessions-list" id="sessionsList">
+      <p style="color:var(--text-muted);">Loading sessions...</p>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/history.js') }}"></script>
+{% endblock %}
